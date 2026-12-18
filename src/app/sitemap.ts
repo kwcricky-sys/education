@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { CHINESE_PRESCRIBED_TEXTS, textHref } from "@/lib/dse/texts";
-import { getDrillBank, DRILL_SUBJECTS, questionHref } from "@/lib/dse/drills";
+import { getDrillBank, DRILL_SUBJECTS } from "@/lib/dse/drills";
 import { getAllVideoLibraries } from "@/lib/dse/videos";
 import { SITE_URL } from "@/lib/site";
 
@@ -94,7 +94,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  // Drill pages: subject hubs, topic hubs, and every question (long-tail SEO).
+  // Drill pages: subject hubs and topic hubs only. Single-question pages
+  // stay reachable via internal links but are kept out of the sitemap so
+  // crawlers focus on thick pages (1,043 thin pages were 92% of the sitemap).
   const drillUrls: MetadataRoute.Sitemap = [];
   for (const s of DRILL_SUBJECTS) {
     const bank = getDrillBank(s);
@@ -110,13 +112,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         url: `${SITE_URL}/dse/${s}/${t}`,
           changeFrequency: "weekly",
         priority: 0.8,
-      });
-    }
-    for (const q of bank.questions) {
-      drillUrls.push({
-        url: `${SITE_URL}${questionHref(s, q)}`,
-          changeFrequency: "monthly",
-        priority: 0.6,
       });
     }
   }
